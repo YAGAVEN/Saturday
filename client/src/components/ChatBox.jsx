@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import ReactMarkdown from 'react-markdown';
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -114,7 +115,25 @@ function MessageBubble({ msg }) {
             : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
           }`}
       >
-        {toolCalls ? <ToolCallCard calls={toolCalls} /> : <span className="whitespace-pre-wrap break-words">{msg.content}</span>}
+        {toolCalls ? (
+          <ToolCallCard calls={toolCalls} />
+        ) : isUser ? (
+          <span className="whitespace-pre-wrap break-words">{msg.content}</span>
+        ) : (
+          <div className="prose prose-sm max-w-none prose-a:text-indigo-600 prose-a:underline">
+            <ReactMarkdown
+              components={{
+                a: ({ href, children }) => (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline hover:text-indigo-800">
+                    {children}
+                  </a>
+                ),
+              }}
+            >
+              {msg.content}
+            </ReactMarkdown>
+          </div>
+        )}
         {msg.isError && (
           <p className="mt-1 text-xs text-red-300">⚠ Error — please try again.</p>
         )}
